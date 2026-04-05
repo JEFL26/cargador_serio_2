@@ -1,0 +1,157 @@
+<div class="staging-detail-container">
+  <!-- Header -->
+  <div class="header">
+    <button class="back-btn" (click)="goBack()">
+      ← Volver
+    </button>
+    <h1>Detalles del Archivo</h1>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Cargando detalles...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+
+  <!-- Contenido principal -->
+  <div *ngIf="!loading && staging" class="content">
+    
+    <!-- Información general del archivo -->
+    <div class="info-card">
+      <h2>Información General</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Nombre del archivo:</span>
+          <span class="info-value">{{ staging.original_name }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Estado:</span>
+          <span class="status-badge" [ngClass]="'status-' + staging.status.toLowerCase()">
+            {{ staging.status }}
+          </span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Tamaño:</span>
+          <span class="info-value">{{ formatFileSize(staging.size) }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Fecha de carga:</span>
+          <span class="info-value">{{ formatDate(staging.created_at) }}</span>
+        </div>
+        <div class="info-item" *ngIf="staging.total_sheets">
+          <span class="info-label">Total de hojas:</span>
+          <span class="info-value">{{ staging.total_sheets }}</span>
+        </div>
+        <div class="info-item" *ngIf="staging.total_rows">
+          <span class="info-label">Total de filas:</span>
+          <span class="info-value">{{ staging.total_rows }}</span>
+        </div>
+      </div>
+
+      <!-- Botón de analizar si está en estado UPLOADED -->
+      <div *ngIf="staging.status === 'UPLOADED'" class="action-section">
+        <button 
+          class="analyze-btn" 
+          (click)="analyzeStaging()"
+          [disabled]="analyzing"
+        >
+          <span *ngIf="!analyzing">🔍 Analizar Archivo</span>
+          <span *ngIf="analyzing">Analizando...</span>
+        </button>
+        <p class="help-text">
+          El análisis procesará el archivo Excel y extraerá todas las hojas y filas.
+        </p>
+      </div>
+    </div>
+
+    <!-- Pestañas de hojas -->
+    <div *ngIf="sheets.length > 0" class="sheets-section">
+      <h2>Hojas del Archivo</h2>
+      
+      <div class="sheets-tabs">
+        <button 
+          *ngFor="let sheet of sheets"
+          class="sheet-tab"
+          [class.active]="selectedSheet?.id === sheet.id"
+          (click)="selectSheet(sheet)"
+        >
+          {{ sheet.sheet_name }}
+          <span class="row-count">({{ sheet.row_count }} filas)</span>
+        </button>
+      </div>
+
+      <!-- Tabla de datos -->
+      <div *ngIf="selectedSheet" class="data-section">
+        <div class="data-header">
+          <h3>{{ selectedSheet.sheet_name }}</h3>
+          <span class="total-info">
+            Mostrando {{ offset + 1 }} - {{ Math.min(offset + limit, totalRows) }} de {{ totalRows }} filas
+          </span>
+        </div>
+
+        <!-- Loading de filas -->
+        <div *ngIf="loadingRows" class="loading-rows">
+          Cargando filas...
+        </div>
+
+        <!-- Tabla -->
+        <div *ngIf="!loadingRows && rows.length > 0" class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th *ngFor="let column of getColumnNames()">{{ column }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of rows">
+                <td class="row-index">{{ row.row_index + 1 }}</td>
+                <td *ngFor="let column of getColumnNames()">
+                  {{ row.row_data[column] }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Sin datos -->
+        <div *ngIf="!loadingRows && rows.length === 0" class="no-data">
+          No hay datos para mostrar
+        </div>
+
+        <!-- Paginación -->
+        <div *ngIf="rows.length > 0" class="pagination">
+          <button 
+            [disabled]="offset === 0"
+            (click)="previousPage()"
+            class="pagination-btn"
+          >
+            ← Anterior
+          </button>
+          <span class="page-info">
+            Página {{ currentPage }} de {{ totalPages }}
+          </span>
+          <button 
+            [disabled]="offset + limit >= totalRows"
+            (click)="nextPage()"
+            class="pagination-btn"
+          >
+            Siguiente →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mensaje si no hay hojas -->
+    <div *ngIf="sheets.length === 0 && staging.status !== 'UPLOADED'" class="empty-state">
+      <p>No se encontraron hojas en este archivo.</p>
+      <p class="help-text">Intenta analizar el archivo nuevamente.</p>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,153 @@
+<div class="templates-container">
+  
+  <!-- Header -->
+  <div class="header">
+    <h1>Gestión de Plantillas</h1>
+    <button class="create-btn" (click)="toggleCreateForm()">
+      <span *ngIf="!showCreateForm">+ Nueva Plantilla</span>
+      <span *ngIf="showCreateForm">✕ Cancelar</span>
+    </button>
+  </div>
+
+  <!-- Formulario de creación -->
+  <div *ngIf="showCreateForm" class="create-form-card">
+    <h2>Crear Nueva Plantilla</h2>
+    
+    <div class="form-group">
+      <label>Nombre de la plantilla *</label>
+      <input 
+        type="text" 
+        [(ngModel)]="newTemplate.name"
+        placeholder="Ej: Usuarios, Productos, Ventas"
+        class="form-input"
+      >
+    </div>
+
+    <div class="form-group">
+      <label>Versión</label>
+      <input 
+        type="number" 
+        [(ngModel)]="newTemplate.version"
+        min="1"
+        class="form-input"
+      >
+    </div>
+
+    <div class="columns-section">
+      <div class="columns-header">
+        <h3>Columnas</h3>
+        <button class="add-column-btn" (click)="addColumn()">
+          + Agregar Columna
+        </button>
+      </div>
+
+      <div *ngFor="let column of newTemplate.columns; let i = index" class="column-row">
+        <div class="column-fields">
+          <div class="field">
+            <label>Nombre *</label>
+            <input 
+              type="text" 
+              [(ngModel)]="column.column_name"
+              placeholder="nombre, edad, email..."
+              class="form-input"
+            >
+          </div>
+
+          <div class="field">
+            <label>Tipo de dato</label>
+            <select [(ngModel)]="column.data_type" class="form-select">
+              <option *ngFor="let type of dataTypes" [value]="type">
+                {{ type }}
+              </option>
+            </select>
+          </div>
+
+          <div class="field checkbox-field">
+            <label>
+              <input 
+                type="checkbox" 
+                [(ngModel)]="column.required"
+              >
+              Requerido
+            </label>
+          </div>
+
+          <div class="field position-field">
+            <label>Posición</label>
+            <input 
+              type="number" 
+              [value]="i"
+              disabled
+              class="form-input"
+            >
+          </div>
+
+          <button 
+            *ngIf="newTemplate.columns.length > 1"
+            class="remove-column-btn" 
+            (click)="removeColumn(i)"
+            title="Eliminar columna"
+          >
+            🗑️
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button 
+        class="submit-btn" 
+        (click)="createTemplate()"
+        [disabled]="creating"
+      >
+        <span *ngIf="!creating">Crear Plantilla</span>
+        <span *ngIf="creating">Creando...</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading">
+    Cargando plantillas...
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+
+  <!-- Lista de templates -->
+  <div *ngIf="!loading && templates.length === 0 && !showCreateForm" class="empty-state">
+    <p>No hay plantillas creadas aún</p>
+    <button class="create-first-btn" (click)="toggleCreateForm()">
+      Crear primera plantilla
+    </button>
+  </div>
+
+  <div *ngIf="!loading && templates.length > 0" class="templates-grid">
+    <div *ngFor="let template of templates" class="template-card">
+      <div class="template-header">
+        <h3>{{ template.name }}</h3>
+        <span class="version-badge">v{{ template.version }}</span>
+      </div>
+
+      <div class="template-body">
+        <div class="info-row">
+          <span class="label">Columnas:</span>
+          <span class="value">{{ template.columns?.length || 0 }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Creado:</span>
+          <span class="value">{{ formatDate(template.created_at) }}</span>
+        </div>
+      </div>
+
+      <div class="template-footer">
+        <button class="details-btn" (click)="viewTemplateDetails(template.id)">
+          Ver Detalles
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

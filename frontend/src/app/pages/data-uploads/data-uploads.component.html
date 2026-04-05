@@ -1,0 +1,81 @@
+<div class="data-uploads-container">
+  <div class="header">
+    <h1>Archivos Subidos</h1>
+    <div class="header-actions">
+      <button class="template-btn" (click)="goToTemplates()">
+        📋 Plantillas
+      </button>
+      <button class="new-upload-btn" (click)="goToUpload()">
+        + Nuevo Upload
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    Cargando...
+  </div>
+
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+
+  <div *ngIf="!loading && uploads.length === 0" class="empty-state">
+    <p>No hay archivos subidos aún</p>
+    <div class="empty-actions">
+      <button class="upload-first-btn" (click)="goToUpload()">
+        📤 Subir primer archivo
+      </button>
+      <button class="template-first-btn" (click)="goToTemplates()">
+        📋 Crear plantilla
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && uploads.length > 0" class="uploads-grid">
+    <div *ngFor="let upload of uploads" class="upload-card">
+      <div class="card-header">
+        <h3>{{ upload.original_name || 'Sin nombre' }}</h3>
+        <span class="status-badge" [ngClass]="getStatusClass(upload.status)">
+          {{ upload.status }}
+        </span>
+      </div>
+      
+      <div class="card-body">
+        <div class="info-row">
+          <span class="label">Filas:</span>
+          <span class="value">{{ upload.total_rows || 0 }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Tamaño:</span>
+          <span class="value">{{ formatFileSize(upload.size) }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Fecha:</span>
+          <span class="value">{{ formatDate(upload.created_at) }}</span>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <button class="view-details-btn" (click)="viewDetails(upload.id)">
+          Ver Detalles
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && uploads.length > 0" class="pagination">
+    <button 
+      [disabled]="offset === 0" 
+      (click)="previousPage()"
+    >
+      ← Anterior
+    </button>
+    <span>Página {{ currentPage }}</span>
+    <button 
+      [disabled]="uploads.length < limit" 
+      (click)="nextPage()"
+    >
+      Siguiente →
+    </button>
+  </div>
+</div>
